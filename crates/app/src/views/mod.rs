@@ -322,12 +322,13 @@ pub fn root(
             }),
         )
         // The tab row is the title bar: it drags the window, and the window buttons sit at its right
-        // (on macOS they sit at its left, so the tabs start after them).
+        // (on macOS they sit at its left, so the tabs start after them). Elsewhere there is no padding:
+        // the row begins with a strip to drag, which should reach the corner.
         .child(
             gpui_kit::component::TitleBar::new()
                 .interactive_children()
                 .bg(p.bg)
-                .pl(px(if cfg!(target_os = "macos") { 80. } else { 6. }))
+                .pl(px(if cfg!(target_os = "macos") { 80. } else { 0. }))
                 .child(this.render_tabs(window, cx)),
         )
         .children(this.render_update_bar(cx))

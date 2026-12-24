@@ -2103,8 +2103,8 @@ pub fn window_fits(place: &WindowPlace, screens: &[[f32; 4]]) -> bool {
 }
 
 /// Pulls a saved window back onto the screen its title bar is on: no larger than that screen, and
-/// with every edge inside it. The drag area sits at the right end of the tab row, so a window that
-/// hangs over the screen's edge could not be grabbed and moved back.
+/// with every edge inside it. Only the two ends of the tab row move the window, so one that hangs
+/// over the screen's edge is hard to grab and move back.
 pub fn clamp_to_screen(rect: [f32; 4], screens: &[[f32; 4]]) -> [f32; 4] {
     let [x, y, w, h] = rect;
     let (gx, gy) = (x + w / 2., y + 12.);

@@ -241,6 +241,15 @@ impl GitTabs {
             .items_end()
             .h_full()
             .min_w_0()
+            // A strip left of the first tab moves the window too: when the window hangs over the right
+            // edge of the screen, the empty space at the other end is out of reach.
+            .child(
+                div()
+                    .flex_none()
+                    .w(px(28.))
+                    .h_full()
+                    .window_control_area(gpui_kit::WindowControlArea::Drag),
+            )
             .child(
                 div()
                     .id("tabs")
