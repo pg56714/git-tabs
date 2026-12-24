@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.15.2 (2026-12-24)
+
+### Fixes
+
+- **changes:** stage every picked file with S, forget picked files when the repo or list changes, count only the files the menu will stage, and do not crash when a restored window is as large as a scaled second screen ([c31f6cf](https://github.com/pg56714/git-tabs/commit/c31f6cf7fcfe0f73ad7643e105d978b0f6ab6fad))
+
 ## v0.15.1 (2026-11-25)
 
 ### Fixes
