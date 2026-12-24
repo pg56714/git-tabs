@@ -334,10 +334,23 @@ impl GitTabs {
         self.unstage_files(paths, cx);
     }
 
-    /// "S": stages the selected lines if there are any, else the whole file.
+    /// "S": stages the selected lines if there are any, else the files picked together, else the
+    /// whole open file.
     pub fn stage_toggle(&mut self, cx: &mut Context<Self>) {
         if self.stored_sel.is_some() && self.apply_selection(false, cx) {
             return;
+        }
+        if let Some((list, _)) = self.multi {
+            let picked = self.multi_paths(list);
+            match list {
+                ListKind::U if picked.len() > 1 => {
+                    let paths = self.without_conflicts(&picked);
+                    return self.stage_files(paths, cx);
+                }
+                ListKind::U if !picked.is_empty() => return self.stage_files(picked, cx),
+                ListKind::S if !picked.is_empty() => return self.unstage_files(picked, cx),
+                _ => {}
+            }
         }
         let Some(sel) = self.repo().and_then(|r| r.sel.clone()) else {
             return;
@@ -2149,6 +2162,7 @@ impl GitTabs {
             return;
         }
         let r = self.repos.remove(i);
+        self.multi = None;
         self.cfg.repos.retain(|x| Path::new(&x.path) != r.path);
         if self.active >= self.repos.len() {
             self.active = self.repos.len().saturating_sub(1);

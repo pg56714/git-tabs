@@ -1215,6 +1215,9 @@ impl GitTabs {
 
     /// Keeps the selected file if it is still listed, follows it between lists, else takes the first.
     pub fn ensure_sel(&mut self, path: &Path) {
+        if self.active_path().as_deref() == Some(path) {
+            self.prune_multi();
+        }
         let Some(r) = self.repo_by_path(path) else {
             return;
         };
@@ -1307,6 +1310,14 @@ impl GitTabs {
             .filter(|f| f.list == list && set.contains(&f.path))
             .map(|f| f.path)
             .collect()
+    }
+
+    /// Forgets picked files that have left their list (committed, or staged outside the app).
+    fn prune_multi(&mut self) {
+        if let Some((list, _)) = self.multi {
+            let left: HashSet<String> = self.multi_paths(list).into_iter().collect();
+            self.multi = (!left.is_empty()).then_some((list, left));
+        }
     }
 
     /// Ctrl+A: picks every file of the list the open file is in (the unstaged one by default).
@@ -1874,6 +1885,7 @@ impl GitTabs {
             return;
         }
         self.active = i;
+        self.multi = None;
         self.subject.update(cx, |_, _| {});
         self.commit_err.clear();
         self.amend = false;
@@ -1889,6 +1901,7 @@ impl GitTabs {
     fn search_value(&mut self, _q: &str, _cx: &mut Context<Self>) {}
 
     pub fn set_view(&mut self, v: View, cx: &mut Context<Self>) {
+        self.multi = None;
         let Some(r) = self.repo_mut() else { return };
         r.view = v;
         r.sel = None;
@@ -2103,8 +2116,10 @@ pub fn clamp_to_screen(rect: [f32; 4], screens: &[[f32; 4]]) -> [f32; 4] {
         return rect;
     };
     let (w, h) = (w.min(sw), h.min(sh));
-    let x = x.clamp(sx, sx + sw - w);
-    let y = y.clamp(sy, sy + sh - h);
+    // Rounding can put `sx + sw - w` just below `sx` when the window is as wide as the screen, and
+    // `clamp` panics when its bounds are the wrong way round.
+    let x = x.clamp(sx, (sx + sw - w).max(sx));
+    let y = y.clamp(sy, (sy + sh - h).max(sy));
     [x, y, w, h]
 }
 
@@ -2211,6 +2226,14 @@ mod tests {
             clamp_to_screen([100., 100., 800., 600.], &[one]),
             [100., 100., 800., 600.]
         );
+    }
+
+    /// A 2560x1440 screen at 150 % next to a 1920 px one: 1280 + 1706.6667 - 1706.6667 < 1280 in f32.
+    #[test]
+    fn a_window_larger_than_a_scaled_second_screen_does_not_panic() {
+        let two = [1280., 0., 2560. / 1.5, 960.];
+        assert!(two[0] + two[2] - two[2] < two[0]);
+        assert_eq!(clamp_to_screen([1400., 100., 1800., 1200.], &[two]), two);
     }
 
     #[test]

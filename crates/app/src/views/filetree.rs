@@ -86,9 +86,8 @@ impl GitTabs {
         items
     }
 
-    /// The menu for several files picked together: stage (or unstage) them all, or discard them.
-    pub fn multi_menu(&self, list: ListKind, paths: Vec<String>) -> Vec<MenuItem> {
-        let n = paths.len();
+    /// `paths` without the files in conflict: those are staged one at a time, once resolved.
+    pub fn without_conflicts(&self, paths: &[String]) -> Vec<String> {
         let conflicted: HashSet<&str> = self
             .repo()
             .map(|r| {
@@ -99,16 +98,21 @@ impl GitTabs {
                     .collect()
             })
             .unwrap_or_default();
-        let others: Vec<String> = paths
+        paths
             .iter()
             .filter(|p| !conflicted.contains(p.as_str()))
             .cloned()
-            .collect();
+            .collect()
+    }
+
+    /// The menu for several files picked together: stage (or unstage) them all, or discard them.
+    pub fn multi_menu(&self, list: ListKind, paths: Vec<String>) -> Vec<MenuItem> {
         let mut items = Vec::new();
         if list == ListKind::U {
+            let others = self.without_conflicts(&paths);
             let a = others.clone();
             items.push(MenuItem::new(
-                crate::i18n::tr("Stage {} 個檔案", &[], &[n.to_string()]),
+                crate::i18n::tr("Stage {} 個檔案", &[], &[a.len().to_string()]),
                 move |t, _, cx| t.stage_files(a.clone(), cx),
             ));
             let b = others.clone();
@@ -122,7 +126,7 @@ impl GitTabs {
         } else {
             let a = paths.clone();
             items.push(MenuItem::new(
-                crate::i18n::tr("取消 Stage {} 個檔案", &[], &[n.to_string()]),
+                crate::i18n::tr("取消 Stage {} 個檔案", &[], &[a.len().to_string()]),
                 move |t, _, cx| t.unstage_files(a.clone(), cx),
             ));
         }
