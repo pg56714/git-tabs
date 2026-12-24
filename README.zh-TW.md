@@ -93,6 +93,8 @@ cargo test --workspace         # 單元測試與端到端測試，包含發版�
 
 Actions → **Release** → **Run workflow**。它會依上次 tag 之後的 Conventional Commits 決定下一個版本（`feat` → minor，`fix`/`perf` → patch，破壞性修改在 1.0 之前 → minor），寫入 `CHANGELOG.md`，commit 並打上 `chore(release): vX.Y.Z` 的 tag，建出 Windows（安裝檔加免安裝 exe）、macOS（universal dmg）和 Linux（AppImage 加 deb），三個都上傳完才公開。上次 tag 之後沒有新東西就直接停止，不發版。`cargo run -p release -- --dry-run` 可以先看它會做什麼。
 
+如果有平台建置失敗，release 會停在草稿。先在 `main` 修好原因，再執行一次 workflow，並在 **tag** 欄位填那個版本的 tag（例如 `v1.2.3`）：它會用該 tag 的程式碼重建三個平台，然後公開那份草稿。
+
 ### 工具鏈
 
 Rust、[GPUI Kit](https://github.com/longbridge/gpui-kit)（Zed 編輯器背後的 UI 框架，用它現成的 diff、列表、輸入元件），安裝檔由 [cargo-packager](https://github.com/crabnebula-dev/cargo-packager) 產生。

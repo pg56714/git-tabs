@@ -93,6 +93,8 @@ Useful flags while developing: `--config-dir <dir>` keeps the settings in a scra
 
 Actions → **Release** → **Run workflow**. It picks the next version from the Conventional Commits since the last tag (`feat` → minor, `fix`/`perf` → patch, breaking → minor before 1.0), writes `CHANGELOG.md`, commits and tags `chore(release): vX.Y.Z`, builds Windows (installer + portable exe), macOS (universal dmg) and Linux (AppImage + deb), and publishes the release when all three have uploaded. With nothing new since the last tag it stops without releasing. `cargo run -p release -- --dry-run` shows what it would do.
 
+If a build fails, the release stays a draft. Fix the cause on `main`, then run the workflow again with that version's tag (e.g. `v1.2.3`) in the **tag** field: it builds all three again from the tagged code and publishes the draft.
+
 
 ### Toolchain
 
