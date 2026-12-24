@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.15.3 (2026-12-24)
+
+### Fixes
+
+- **tabs:** add a strip left of the first tab that moves the window, so it can be pulled back when it hangs over the right edge of the screen ([63f6535](https://github.com/pg56714/git-tabs/commit/63f6535a00d5f6605b2a8442939c99aed3ba24ae))
+
+### Other
+
+- **release:** finish the draft of an existing tag, and give AppRun the mode appimagetool now asks for ([7a101c9](https://github.com/pg56714/git-tabs/commit/7a101c9e58722256a3989a09ae406e1e480ba9ae))
+
 ## v0.15.2 (2026-12-24)
 
 ### Fixes
